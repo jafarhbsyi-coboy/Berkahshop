@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar Penjual Berkahshop</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#eaf5ed;padding:20px}
+.box{max-width:420px;margin:auto;background:white;padding:22px;border-radius:15px}
+input,button{width:100%;padding:13px;margin:9px 0;box-sizing:border-box;border-radius:8px}
+input{border:1px solid #bbb}
+button{background:#138443;color:white;border:0;font-weight:bold}
+h2{text-align:center;color:#138443}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>Daftar Penjual Berkahshop</h2>
+<input id="nama" placeholder="Nama lengkap">
+<input id="toko" placeholder="Nama toko">
+<input id="wa" placeholder="Nomor WhatsApp">
+<button onclick="daftar()">DAFTAR SEKARANG</button>
+<p id="hasil"></p>
+</div>
+
+<script>
+const SUPABASE_URL = "https://cauhaaqyriklxlofqsvc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0";
+const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function daftar(){
+ const nama=document.getElementById("nama").value.trim();
+ const toko=document.getElementById("toko").value.trim();
+ const wa=document.getElementById("wa").value.trim();
+ const hasil=document.getElementById("hasil");
+
+ if(!nama||!toko||!wa){
+  hasil.innerText="Lengkapi semua data!";
+  return;
+ }
+
+ hasil.innerText="Mengirim pendaftaran...";
+
+ const {error}=await db
+ .from("seller_applications")
+ .insert({
+  full_name:nama,
+  store_name:toko,
+  whatsapp:wa
+ });
+
+ if(error){
+  hasil.innerText="Gagal: "+error.message;
+ }else{
+  hasil.innerText="Pendaftaran berhasil dikirim! Tunggu persetujuan admin.";
+ }
+}
+</script>
+</body>
+</html>
+
+tambahan untuk buat halaman penjual
