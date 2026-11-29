@@ -27,7 +27,7 @@ h2{text-align:center;color:#138443}
 
 <script>
 const SUPABASE_URL = "https://cauhaaqyriklxlofqsvc.supabase.co";
-const SUPABASE_KEY = "MASUKKAN_ANON_PUBLIC_KEY_ANDA";
+const SUPABASE_KEY = "sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0";
 const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 async function daftar(){
