@@ -9,86 +9,171 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background: #eef3f0;
-  color: #222;
+  background: #eef5f0;
+  color: #26352d;
 }
 
 header {
-  background: #087b50;
+  background: linear-gradient(135deg,#075b3c,#0c9961);
   color: white;
   text-align: center;
-  padding: 25px;
+  padding: 25px 15px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 27px;
+}
+
+header p {
+  margin-bottom: 0;
 }
 
 .container {
-  max-width: 900px;
-  margin: 30px auto;
+  max-width: 1000px;
+  margin: auto;
   padding: 15px;
 }
 
 .box {
   background: white;
-  padding: 25px;
-  border-radius: 15px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 8px #0001;
+  padding: 20px;
+  border-radius: 14px;
+  margin: 18px 0;
+  box-shadow: 0 3px 12px #00000012;
+}
+
+h2 {
+  color: #087b50;
+  margin-top: 0;
 }
 
 input {
   width: 100%;
-  padding: 15px;
-  margin: 10px 0;
-  border: 1px solid #ccc;
+  padding: 14px;
+  margin: 9px 0 15px;
+  border: 1px solid #cbd5ce;
   border-radius: 8px;
   font-size: 16px;
 }
 
 button {
-  padding: 14px 20px;
-  border: 0;
-  border-radius: 8px;
   background: #087b50;
   color: white;
-  font-size: 16px;
+  border: none;
+  padding: 13px 18px;
+  border-radius: 8px;
+  font-size: 15px;
   cursor: pointer;
 }
 
-button:disabled { opacity: .6; }
+button:disabled {
+  opacity: .6;
+}
 
-.logout { background: #c62828; }
+button:hover {
+  background: #05633f;
+}
 
-.hidden { display: none !important; }
+.logout {
+  background: #c62828;
+}
+
+.logout:hover {
+  background: #a51919;
+}
+
+.hidden {
+  display: none !important;
+}
 
 #pesan {
-  margin-top: 15px;
   overflow-wrap: anywhere;
+  font-size: 14px;
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2,1fr);
   gap: 12px;
 }
 
 .stat {
-  background: #e1f3e9;
-  border-radius: 10px;
-  padding: 15px;
+  background: #e5f5eb;
+  padding: 17px 8px;
+  border-radius: 12px;
   text-align: center;
+  border-bottom: 4px solid #087b50;
+}
+
+.stat h3 {
+  margin: 0;
+  font-size: 15px;
 }
 
 .stat h2 {
-  color: #087b50;
-  font-size: 28px;
+  margin: 10px 0 0;
+  font-size: 27px;
 }
 
-@media(max-width: 500px) {
-  .grid { grid-template-columns: 1fr 1fr; }
+.menu {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.menu button {
+  width: 100%;
+  background: #e4f3e9;
+  color: #087b50;
+  font-weight: bold;
+  border: 1px solid #c5e3d0;
+}
+
+.menu button.active {
+  background: #087b50;
+  color: white;
+}
+
+.data-card {
+  border: 1px solid #e1e9e3;
+  padding: 12px;
+  border-radius: 9px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+
+.data-card p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+
+.status {
+  color: #087b50;
+  font-weight: bold;
+}
+
+.small {
+  font-size: 13px;
+  color: #68766d;
+}
+
+@media(min-width:650px) {
+  .grid {
+    grid-template-columns: repeat(4,1fr);
+  }
+
+  .menu {
+    grid-template-columns: repeat(4,1fr);
+  }
 }
 </style>
 </head>
@@ -97,12 +182,14 @@ button:disabled { opacity: .6; }
 
 <header>
   <h1>BERKAHSHOP</h1>
-  <p>Dashboard Administrator Marketplace</p>
+  <p>Marketplace Multi-Penjual</p>
 </header>
 
 <div class="container">
 
-<section class="box" id="login">
+<!-- LOGIN -->
+
+<section id="login" class="box">
   <h2>LOGIN ADMIN BERKAHSHOP</h2>
 
   <label>Email Admin</label>
@@ -115,22 +202,27 @@ button:disabled { opacity: .6; }
     placeholder="Masukkan password"
     autocomplete="current-password">
 
-  <button id="tombolMasuk" type="button">
+  <button id="tombolMasuk" style="width:100%">
     MASUK
   </button>
 
   <p id="pesan"></p>
 </section>
 
+<!-- DASHBOARD -->
+
 <section id="dashboard" class="hidden">
 
   <div class="box">
     <h2>SELAMAT DATANG, ADMIN!</h2>
     <p id="namaAdmin">Admin Berkahshop</p>
+    <p class="status">● Administrator aktif</p>
     <button class="logout" id="tombolKeluar">
-      KELUAR
+      LOGOUT
     </button>
   </div>
+
+  <!-- STATISTIK -->
 
   <div class="box">
     <h2>STATISTIK MARKETPLACE</h2>
@@ -160,6 +252,49 @@ button:disabled { opacity: .6; }
     </div>
   </div>
 
+  <!-- MENU -->
+
+  <div class="box">
+    <h2>MENU ADMIN</h2>
+
+    <div class="menu">
+      <button class="active" data-menu="penjual">
+        PENJUAL
+      </button>
+
+      <button data-menu="toko">
+        TOKO
+      </button>
+
+      <button data-menu="produk">
+        PRODUK
+      </button>
+
+      <button data-menu="pesanan">
+        PESANAN
+      </button>
+    </div>
+
+    <button id="tombolRefresh" style="width:100%">
+      MUAT ULANG DATA
+    </button>
+  </div>
+
+  <!-- DAFTAR DATA -->
+
+  <div class="box">
+    <h2 id="judulDaftar">DAFTAR PENJUAL</h2>
+    <p class="small" id="keterangan">
+      Data akun penjual Berkahshop
+    </p>
+
+    <div id="daftarData">
+      Memuat data...
+    </div>
+
+    <p id="pesanData"></p>
+  </div>
+
 </section>
 
 </div>
@@ -170,34 +305,28 @@ button:disabled { opacity: .6; }
 /* KONEKSI SUPABASE */
 
 const SUPABASE_URL =
-  "https://cauhaaqyriklxlofqsvc.supabase.co";
+"https://cauhaaqyriklxlofqsvc.supabase.co";
 
 const SUPABASE_KEY =
-  "sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0";
+"sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
 
-/* ELEMEN HALAMAN */
+/* ELEMEN */
 
 const loginBox = document.getElementById("login");
 const dashboard = document.getElementById("dashboard");
 const pesan = document.getElementById("pesan");
+const daftarData = document.getElementById("daftarData");
 
-const tombolMasuk = document.getElementById("tombolMasuk");
-/* TOMBOL */
+let menuAktif = "penjual";
 
-tombolMasuk.addEventListener("click", loginAdmin);
+/* PESAN LOGIN */
 
-tampilkanPesan("JAVASCRIPT BERJALAN", true);
-
-document.getElementById("tombolKeluar")
-  .addEventListener("click", logoutAdmin);
-/* PESAN */
-
-function tampilkanPesan(teks, sukses = false) {
+function tampilkanPesan(teks, sukses=false) {
   pesan.textContent = teks;
   pesan.style.color = sukses ? "#087b50" : "#c62828";
 }
@@ -214,53 +343,55 @@ async function loginAdmin() {
     return;
   }
 
-  tombolMasuk.disabled = true;
-  tampilkanPesan("Sedang menghubungkan ke Supabase...", true);
+  const tombol = document.getElementById("tombolMasuk");
+  tombol.disabled = true;
+  tampilkanPesan("Menghubungkan ke Supabase...",true);
 
   try {
 
-    const { data, error } = await db.auth.signInWithPassword({
-      email: email,
-      password: password
-    });
+    const {data,error} =
+      await db.auth.signInWithPassword({
+        email,
+        password
+      });
 
-    if (error) throw error;
+    if(error) throw error;
 
-    if (!data.user) {
-      throw new Error("Data akun tidak ditemukan.");
+    if(!data.user) {
+      throw new Error("Akun tidak ditemukan.");
     }
 
     await periksaAdmin(data.user);
 
-  } catch (error) {
+  } catch(error) {
 
-    tampilkanPesan("Gagal login: " + error.message);
+    tampilkanPesan("Gagal login: "+error.message);
 
   } finally {
 
-    tombolMasuk.disabled = false;
+    tombol.disabled = false;
 
   }
 }
 
-/* PEMERIKSAAN ADMIN */
+/* CEK HAK AKSES ADMIN */
 
 async function periksaAdmin(user) {
 
-  const { data, error } = await db
+  const {data,error} = await db
     .from("profiles")
     .select("nama, role")
-    .eq("id", user.id)
+    .eq("id",user.id)
     .single();
 
-  if (error) {
+  if(error) {
     await db.auth.signOut();
-    throw new Error("Gagal membaca profil: " + error.message);
+    throw new Error("Profil gagal dibaca: "+error.message);
   }
 
-  if (!data || data.role !== "admin") {
+  if(!data || data.role !== "admin") {
     await db.auth.signOut();
-    throw new Error("Akun ini belum memiliki role admin.");
+    throw new Error("Akun ini bukan administrator.");
   }
 
   loginBox.classList.add("hidden");
@@ -270,25 +401,26 @@ async function periksaAdmin(user) {
     data.nama || "Admin Berkahshop";
 
   await muatStatistik();
+  await tampilkanDaftar(menuAktif);
 }
 
-/* MENGHITUNG DATA */
+/* HITUNG DATA */
 
-async function hitung(tabel, kolom, nilai) {
+async function hitung(tabel,kolom=null,nilai=null) {
 
-  let query = db.from(tabel).select("*", {
-    count: "exact",
-    head: true
+  let query = db.from(tabel).select("*",{
+    count:"exact",
+    head:true
   });
 
-  if (kolom) {
-    query = query.eq(kolom, nilai);
+  if(kolom) {
+    query = query.eq(kolom,nilai);
   }
 
-  const { count, error } = await query;
+  const {count,error} = await query;
 
-  if (error) {
-    console.error("Statistik " + tabel + ":", error.message);
+  if(error) {
+    console.error(tabel,error.message);
     return "-";
   }
 
@@ -300,7 +432,7 @@ async function hitung(tabel, kolom, nilai) {
 async function muatStatistik() {
 
   document.getElementById("penjual").textContent =
-    await hitung("profiles", "role", "seller");
+    await hitung("profiles","role","seller");
 
   document.getElementById("toko").textContent =
     await hitung("stores");
@@ -312,35 +444,161 @@ async function muatStatistik() {
     await hitung("orders");
 }
 
+/* TAMPILKAN DATA */
+
+async function tampilkanDaftar(menu) {
+
+  menuAktif = menu;
+
+  const konfigurasi = {
+    penjual: {
+      tabel:"profiles",
+      judul:"DAFTAR PENJUAL",
+      keterangan:"Akun dengan role seller",
+      filter:true
+    },
+    toko: {
+      tabel:"stores",
+      judul:"DAFTAR TOKO",
+      keterangan:"Data toko marketplace"
+    },
+    produk: {
+      tabel:"products",
+      judul:"DAFTAR PRODUK",
+      keterangan:"Data produk marketplace"
+    },
+    pesanan: {
+      tabel:"orders",
+      judul:"DAFTAR PESANAN",
+      keterangan:"Data pesanan marketplace"
+    }
+  };
+
+  const pilihan = konfigurasi[menu];
+
+  document.getElementById("judulDaftar").textContent =
+    pilihan.judul;
+
+  document.getElementById("keterangan").textContent =
+    pilihan.keterangan;
+
+  daftarData.textContent = "Sedang mengambil data...";
+
+  document.getElementById("pesanData").textContent = "";
+
+  document.querySelectorAll("[data-menu]").forEach(button=>{
+    button.classList.toggle(
+      "active",
+      button.dataset.menu === menu
+    );
+  });
+
+  try {
+
+    let query = db
+      .from(pilihan.tabel)
+      .select("*")
+      .limit(50);
+
+    if(pilihan.filter) {
+      query = query.eq("role","seller");
+    }
+
+    const {data,error} = await query;
+
+    if(error) throw error;
+
+    daftarData.replaceChildren();
+
+    if(!data || data.length===0) {
+      daftarData.textContent = "Belum ada data.";
+      return;
+    }
+
+    data.forEach(item=>{
+
+      const card = document.createElement("div");
+      card.className = "data-card";
+
+      Object.entries(item).forEach(([key,value])=>{
+
+        if(key.toLowerCase().includes("password")) return;
+
+        const p = document.createElement("p");
+
+        p.textContent =
+          key + ": " +
+          (value === null ? "-" :
+          typeof value === "object" ?
+          JSON.stringify(value) : String(value));
+
+        card.appendChild(p);
+      });
+
+      daftarData.appendChild(card);
+
+    });
+
+  } catch(error) {
+
+    daftarData.textContent =
+      "Gagal mengambil data: "+error.message;
+
+    document.getElementById("pesanData").textContent =
+      "Periksa izin akses tabel dan kebijakan RLS Supabase.";
+
+  }
+}
+
+/* MENU ADMIN */
+
+document.querySelectorAll("[data-menu]").forEach(button=>{
+
+  button.addEventListener("click",()=>{
+    tampilkanDaftar(button.dataset.menu);
+  });
+
+});
+
+/* REFRESH */
+
+document.getElementById("tombolRefresh")
+  .addEventListener("click",async()=>{
+
+    await muatStatistik();
+    await tampilkanDaftar(menuAktif);
+
+  });
+
 /* LOGOUT */
 
 async function logoutAdmin() {
 
-  const { error } = await db.auth.signOut();
+  const {error} = await db.auth.signOut();
 
-  if (error) {
-    tampilkanPesan(error.message);
+  if(error) {
+    alert("Logout gagal: "+error.message);
     return;
   }
 
   location.reload();
 }
 
-/* PERIKSA SESI LOGIN */
+/* PERIKSA SESI */
 
 async function periksaSesi() {
 
   try {
 
-    const { data, error } = await db.auth.getSession();
+    const {data,error} = await db.auth.getSession();
 
-    if (error) throw error;
+    if(error) throw error;
 
-    if (data.session) {
+    if(data.session) {
       await periksaAdmin(data.session.user);
     }
 
-  } catch (error) {
+  } catch(error) {
 
     dashboard.classList.add("hidden");
     loginBox.classList.remove("hidden");
@@ -351,18 +609,15 @@ async function periksaSesi() {
 
 /* TOMBOL */
 
-tombolMasuk.addEventListener("click", loginAdmin);
-tampilkanPesan("JAVASCRIPT BERJALAN", true);
-document.getElementById("tombolKeluar")
-  .addEventListener("click", logoutAdmin);
+document.getElementById("tombolMasuk")
+  .addEventListener("click",loginAdmin);
 
-/* ENTER UNTUK LOGIN */
+document.getElementById("tombolKeluar")
+  .addEventListener("click",logoutAdmin);
 
 document.getElementById("password")
-  .addEventListener("keydown", function(event) {
-    if (event.key === "Enter") {
-      loginAdmin();
-    }
+  .addEventListener("keydown",event=>{
+    if(event.key==="Enter") loginAdmin();
   });
 
 /* MULAI */
@@ -370,72 +625,7 @@ document.getElementById("password")
 periksaSesi();
 
 </script>
-<script>
-alert("TES JAVASCRIPT BERHASIL");
-</script>
 
-document.getElementById("formLogin").addEventListener("submit", async function(event) {
-  event.preventDefault();
-
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const pesan = document.getElementById("pesan");
-  const tombol = document.getElementById("tombolMasuk");
-
-  tombol.disabled = true;
-  pesan.textContent = "Sedang menghubungkan ke Supabase...";
-
-  try {
-    const { data, error } = await db.auth.signInWithPassword({
-      email: email,
-      password: password
-    });
-
-    if (error) throw error;
-
-    pesan.style.color = "green";
-    pesan.textContent = "LOGIN BERHASIL! " + data.user.email;
-
-  } catch (error) {
-    pesan.style.color = "red";
-    pesan.textContent = "GAGAL LOGIN: " + error.message;
-  }
-
-  tombol.disabled = false;
-});
-
-<script>
-document.getElementById("formLogin").addEventListener("submit", async function(event) {
-  event.preventDefault();
-
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const pesan = document.getElementById("pesan");
-  const tombol = document.getElementById("tombolMasuk");
-
-  tombol.disabled = true;
-  pesan.textContent = "Sedang menghubungkan ke Supabase...";
-
-  try {
-    const { data, error } = await db.auth.signInWithPassword({
-      email: email,
-      password: password
-    });
-
-    if (error) throw error;
-
-    pesan.style.color = "green";
-    pesan.textContent = "LOGIN BERHASIL! " + data.user.email;
-
-  } catch (error) {
-    pesan.style.color = "red";
-    pesan.textContent = "GAGAL LOGIN: " + error.message;
-  }
-
-  tombol.disabled = false;
-});
-</script>
- 
 </body>
 </html>
-   
+ 
