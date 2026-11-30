@@ -4,61 +4,167 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daftar Penjual Berkahshop</title>
+<title>Daftar Penjual - Berkahshop</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-body{font-family:Arial;background:#eaf5ed;padding:20px}
-.box{max-width:420px;margin:auto;background:white;padding:22px;border-radius:15px}
-input,button{width:100%;padding:13px;margin:9px 0;box-sizing:border-box;border-radius:8px}
-input{border:1px solid #bbb}
-button{background:#138443;color:white;border:0;font-weight:bold}
-h2{text-align:center;color:#138443}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:25px 15px;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#087f5b,#b7e4c7);
+ min-height:100vh;
+}
+.box{
+ max-width:440px;
+ margin:20px auto;
+ background:white;
+ padding:25px;
+ border-radius:18px;
+ box-shadow:0 8px 25px #0003;
+}
+h1{text-align:center;color:#087f5b}
+p{text-align:center;color:#666}
+input{
+ width:100%;
+ padding:14px;
+ margin:8px 0;
+ border:1px solid #ccc;
+ border-radius:9px;
+ font-size:15px;
+}
+button{
+ width:100%;
+ padding:15px;
+ margin-top:15px;
+ background:#087f5b;
+ color:white;
+ border:0;
+ border-radius:9px;
+ font-size:16px;
+ font-weight:bold;
+}
+button:disabled{opacity:.6}
+#hasil{
+ margin-top:15px;
+ padding:12px;
+ border-radius:8px;
+ text-align:center;
+ line-height:1.5;
+}
+.kembali{
+ display:block;
+ text-align:center;
+ margin-top:18px;
+ color:#087f5b;
+}
 </style>
 </head>
+
 <body>
 <div class="box">
-<h2>Daftar Penjual Berkahshop</h2>
-<input id="nama" placeholder="Nama lengkap">
-<input id="toko" placeholder="Nama toko">
-<input id="wa" placeholder="Nomor WhatsApp">
-<button onclick="daftar()">DAFTAR SEKARANG</button>
-<p id="hasil"></p>
+
+<h1>🛍️ Berkahshop</h1>
+<p>Daftar menjadi mitra penjual Berkahshop</p>
+
+<form id="formDaftar">
+
+<input id="nama" placeholder="Nama lengkap" required>
+
+<input id="toko" placeholder="Nama toko" required>
+
+<input id="wa" type="tel" placeholder="Nomor WhatsApp" required>
+
+<input id="email" type="email" placeholder="Alamat email" required>
+
+<input id="password" type="password"
+placeholder="Buat password (minimal 6 karakter)"
+minlength="6" required>
+
+<button id="tombol" type="submit">
+DAFTAR SEKARANG
+</button>
+
+</form>
+
+<div id="hasil"></div>
+
+<a class="kembali" href="index.html">← Kembali ke Berkahshop</a>
+
 </div>
 
 <script>
-const SUPABASE_URL = "https://cauhaaqyriklxlofqsvc.supabase.co";
-const SUPABASE_KEY = "sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0";
-const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const SUPABASE_URL =
+"https://cauhaaqyriklxlofqsvc.supabase.co";
 
-async function daftar(){
- const nama=document.getElementById("nama").value.trim();
- const toko=document.getElementById("toko").value.trim();
- const wa=document.getElementById("wa").value.trim();
- const hasil=document.getElementById("hasil");
+const SUPABASE_KEY =
+"sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0";
 
- if(!nama||!toko||!wa){
-  hasil.innerText="Lengkapi semua data!";
-  return;
- }
+const db = supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
 
- hasil.innerText="Mengirim pendaftaran...";
+document.getElementById("formDaftar")
+.addEventListener("submit", async function(e){
 
- const {error}=await db
- .from("seller_applications")
- .insert({
-  full_name:nama,
-  store_name:toko,
-  whatsapp:wa
- });
+e.preventDefault();
 
- if(error){
-  hasil.innerText="Gagal: "+error.message;
- }else{
-  hasil.innerText="Pendaftaran berhasil dikirim! Tunggu persetujuan admin.";
- }
+const nama = document.getElementById("nama").value.trim();
+const toko = document.getElementById("toko").value.trim();
+const wa = document.getElementById("wa").value.trim();
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+
+const hasil = document.getElementById("hasil");
+const tombol = document.getElementById("tombol");
+
+if(password.length < 6){
+ hasil.innerText = "Password minimal 6 karakter.";
+ return;
 }
-</script>
-</body>
-</html> 
 
-tambahan untuk buat halaman penjual
+tombol.disabled = true;
+tombol.innerText = "MEMPROSES...";
+hasil.innerText = "Sedang membuat akun penjual...";
+
+try{
+
+const {data,error} = await db.auth.signUp({
+ email: email,
+ password: password,
+ options:{
+  data:{
+   full_name: nama,
+   store_name: toko,
+   whatsapp: wa
+  }
+ }
+});
+
+if(error) throw error;
+
+hasil.innerText =
+"✅ Pendaftaran akun berhasil dikirim! " +
+"Silakan periksa email untuk konfirmasi jika diminta. " +
+"Status pendaftaran toko Anda: MENUNGGU PERSETUJUAN ADMIN.";
+
+document.getElementById("formDaftar").reset();
+
+}catch(error){
+
+hasil.innerText = "❌ Gagal mendaftar: " + error.message;
+
+}finally{
+
+tombol.disabled = false;
+tombol.innerText = "DAFTAR SEKARANG";
+
+}
+
+});
+</script>
+
+</body>
+</html>
