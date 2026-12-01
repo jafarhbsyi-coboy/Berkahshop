@@ -88,15 +88,27 @@ button:disabled{opacity:.6}
 Bergabunglah bersama Berkahshop dan mulai jualan online.
 </p>
 
-<form id="formDaftar">
 
+<form id="formDaftar" onsubmit="event.preventDefault(); daftarPenjual(event)">
 <label>Nama Lengkap</label>
-<input id="nama" type="text" required>
+<input id="nama" required>
 
 <label>Nama Toko</label>
-<input id="toko" type="text" required>
+<input id="toko" required>
 
 <label>Nomor WhatsApp</label>
+<input id="wa" type="tel" required>
+
+<label>Email</label>
+<input id="email" type="email" required>
+
+<label>Password</label>
+<input id="password" type="password" minlength="6" required>
+
+<button id="btnDaftar" type="submit">DAFTAR SEKARANG</button>
+</form>
+<div id="hasil" role="status"></div>
+
 <input id="wa" type="tel" required>
 
 <label>Email</label>
