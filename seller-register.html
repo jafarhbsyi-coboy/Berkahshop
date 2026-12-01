@@ -132,6 +132,8 @@ hasil.innerText = "Sedang membuat akun penjual...";
 try{
 
 const {data,error} = await db.auth.signUp({
+console.log("DATA PENDAFTARAN:", data.user.user_metadata);
+console.log("EMAIL:", data.user.email);
  email: email,
  password: password,
  options:{
