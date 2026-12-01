@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar Penjual - Berkahshop</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#e9f5ee,#eef2ff);
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:20px;
+}
+.container{
+ background:white;
+ width:100%;
+ max-width:440px;
+ padding:28px;
+ border-radius:18px;
+ box-shadow:0 8px 30px #0002;
+}
+.logo{
+ text-align:center;
+ font-size:30px;
+ font-weight:bold;
+ color:#087b45;
+}
+h2{text-align:center;color:#222}
+.desc{text-align:center;color:#666;font-size:14px}
+label{
+ display:block;
+ margin-top:13px;
+ font-weight:bold;
+ font-size:14px;
+}
+input{
+ width:100%;
+ padding:13px;
+ margin-top:6px;
+ border:1px solid #ddd;
+ border-radius:9px;
+ font-size:15px;
+}
+button{
+ width:100%;
+ padding:14px;
+ margin-top:22px;
+ border:0;
+ border-radius:9px;
+ background:#087b45;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button:disabled{opacity:.6}
+#hasil{
+ margin-top:15px;
+ text-align:center;
+ font-size:14px;
+ line-height:1.6;
+}
+.back{
+ display:block;
+ text-align:center;
+ margin-top:18px;
+ color:#087b45;
+ text-decoration:none;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="logo">BERKAHSHOP</div>
+<h2>Daftar Menjadi Penjual</h2>
+<p class="desc">
+Bergabunglah bersama Berkahshop dan mulai jualan online.
+</p>
+
+<form id="formDaftar">
+
+<label>Nama Lengkap</label>
+<input id="nama" type="text" required>
+
+<label>Nama Toko</label>
+<input id="toko" type="text" required>
+
+<label>Nomor WhatsApp</label>
+<input id="wa" type="tel" required>
+
+<label>Email</label>
+<input id="email" type="email" required>
+
+<label>Password</label>
+<input id="password" type="password"
+minlength="6" required>
+
+<button type="submit" id="btnDaftar">
+DAFTAR SEKARANG
+</button>
+
+</form>
+
+<div id="hasil" role="status"></div>
+
+<a class="back" href="index.html">
+Kembali ke Berkahshop
+</a>
+
+</div>
+
+<script>
+// KONFIGURASI SUPABASE
+const SUPABASE_URL = "MASUKKAN_URL_SUPABASE";
+const SUPABASE_KEY = "MASUKKAN_ANON_ATAU_PUBLISHABLE_KEY";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+const form = document.getElementById("formDaftar");
+const hasil = document.getElementById("hasil");
+const tombol = document.getElementById("btnDaftar");
+
+form.addEventListener("submit", async function(e){
+ e.preventDefault();
+
+ tombol.disabled = true;
+ tombol.innerText = "MEMPROSES...";
+ hasil.style.color = "#333";
+ hasil.innerText = "Sedang mengirim pendaftaran...";
+
+ const nama = document.getElementById("nama").value.trim();
+ const toko = document.getElementById("toko").value.trim();
+ const wa = document.getElementById("wa").value.trim();
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ try {
+
+  const {data,error} = await db.auth.signUp({
+   email: email,
+   password: password,
+   options:{
+    data:{
+     full_name:nama,
+     store_name:toko,
+     whatsapp:wa,
+     role:"penjual"
+    }
+   }
+  });
+
+  if(error) throw error;
+
+  if(!data.user) {
+   throw new Error("Akun tidak berhasil dibuat.");
+  }
+
+  // Simpan profil penjual
+  // Memerlukan kebijakan RLS yang mengizinkan
+  // pengguna memasukkan profil miliknya sendiri.
+  const {error:profileError} = await db
+   .from("profiles")
+   .upsert({
+    id:data.user.id,
+    role:"penjual",
+    status:"pending"
+   },{onConflict:"id"});
+
+  if(profileError) throw profileError;
+
+  hasil.style.color = "green";
+  hasil.innerHTML =
+   "✅ Pendaftaran berhasil!<br>" +
+   "Akun penjual Anda sedang menunggu persetujuan admin.";
+
+  form.reset();
+
+ } catch(error) {
+
+  hasil.style.color = "red";
+  hasil.innerText = "Gagal mendaftar: " + error.message;
+
+ } finally {
+
+  tombol.disabled = false;
+  tombol.innerText = "DAFTAR SEKARANG";
+
+ }
+
+});
+</script>
+
+</body>
+</html>
