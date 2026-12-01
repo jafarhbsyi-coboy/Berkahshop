@@ -214,6 +214,96 @@ tombol.innerText = "DAFTAR SEKARANG";
 
 });
 
+<script>
+const form = document.getElementById("formDaftar");
+const tombol = document.getElementById("tombol");
+const hasil = document.getElementById("hasil");
+
+const SUPABASE_URL =
+"https://cauhaaqyriklxlofqsvc.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0";
+
+// Pastikan JavaScript berjalan
+hasil.innerText = "Halaman pendaftaran siap digunakan.";
+
+form.addEventListener("submit", async function(e){
+
+e.preventDefault();
+
+hasil.innerText = "Tombol DAFTAR berhasil ditekan.";
+
+const nama = document.getElementById("nama").value.trim();
+const toko = document.getElementById("toko").value.trim();
+const wa = document.getElementById("wa").value.trim();
+const email = document.getElementById("email").value.trim();
+const password = document.getElementById("password").value;
+
+if(!form.reportValidity()) return;
+
+if(password.length < 6){
+ hasil.innerText = "Password minimal 6 karakter.";
+ return;
+}
+
+tombol.disabled = true;
+tombol.innerText = "MEMPROSES...";
+
+try{
+
+// Periksa apakah Supabase berhasil dimuat
+if(!window.supabase){
+ throw new Error(
+ "Pustaka Supabase tidak berhasil dimuat. Periksa koneksi internet."
+ );
+}
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+hasil.innerText = "Menghubungkan ke Supabase...";
+
+const {data,error} = await db.auth.signUp({
+ email: email,
+ password: password,
+ options:{
+  data:{
+   full_name: nama,
+   store_name: toko,
+   whatsapp: wa
+  }
+ }
+});
+
+if(error) throw error;
+
+hasil.innerText =
+"✅ PENDAFTARAN BERHASIL!\n\n" +
+"Nama: " + nama + "\n" +
+"Toko: " + toko + "\n\n" +
+"Periksa email untuk konfirmasi akun jika diminta.\n" +
+"Status: MENUNGGU PERSETUJUAN ADMIN.";
+
+form.reset();
+
+}catch(error){
+
+hasil.innerText = "❌ " + error.message;
+
+}finally{
+
+tombol.disabled = false;
+tombol.innerText = "DAFTAR SEKARANG";
+
+}
+
+});
+</script>
+
+
 </script>
 
 </body>
