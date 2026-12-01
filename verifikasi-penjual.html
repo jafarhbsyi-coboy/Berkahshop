@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verifikasi Penjual Berkahshop</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#f1f3ff;padding:15px}
+.container{max-width:700px;margin:auto;background:white;padding:20px;border-radius:12px}
+h2{text-align:center;color:#352b80}
+.item{padding:15px;border:1px solid #ddd;border-radius:10px;margin:12px 0}
+button{padding:10px 15px;border:0;border-radius:6px;color:white;margin:5px;cursor:pointer}
+.approve{background:green}.reject{background:red}
+#pesan{margin:12px 0;color:#333}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Verifikasi Penjual Berkahshop</h2>
+<div id="pesan">Memeriksa akun admin...</div>
+<div id="daftar"></div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://cauhaaqyriklxlofqsvc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0"";
+
+const db = supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function mulai(){
+ const {data:{user},error} = await db.auth.getUser();
+
+ if(error || !user){
+  pesan.innerText="Silakan login melalui halaman admin terlebih dahulu.";
+  return;
+ }
+
+ const {data:admin,error:err} = await db
+ .from("profiles")
+ .select("role")
+ .eq("id",user.id)
+ .single();
+
+ if(err || admin.role!=="admin"){
+  pesan.innerText="Akses ditolak. Hanya admin yang boleh membuka halaman ini.";
+  return;
+ }
+
+ tampilkan();
+}
+
+async function tampilkan(){
+ const {data,error}=await db
+ .from("profiles")
+ .select("*")
+ .eq("role","penjual")
+ .eq("status","pending");
+
+ if(error){
+  pesan.innerText="Gagal mengambil data: "+error.message;
+  return;
+ }
+
+ pesan.innerText="Jumlah pendaftaran menunggu: "+data.length;
+ daftar.innerHTML="";
+
+ data.forEach(p=>{
+  daftar.innerHTML+=`
+  <div class="item">
+  <b>Nama:</b> ${p.full_name||"-"}<br>
+  <b>Toko:</b> ${p.store_name||"-"}<br>
+  <b>WhatsApp:</b> ${p.whatsapp||"-"}<br>
+  <b>Status:</b> ${p.status}
+  <br>
+  <button class="approve" onclick="ubahStatus('${p.id}','approved')">SETUJUI</button>
+  <button class="reject" onclick="ubahStatus('${p.id}','rejected')">TOLAK</button>
+  </div>`;
+ });
+}
+
+async function ubahStatus(id,status){
+ const {error}=await db
+ .from("profiles")
+ .update({status:status})
+ .eq("id",id);
+
+ if(error){
+  alert("Gagal: "+error.message);
+  return;
+ }
+
+ alert("Status berhasil diperbarui!");
+ tampilkan();
+}
+
+mulai();
+</script>
+</body>
+</html>
