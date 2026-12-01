@@ -5,10 +5,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daftar Penjual - Berkahshop</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  padding:25px 15px;
@@ -16,6 +18,7 @@ body{
  background:linear-gradient(135deg,#087f5b,#b7e4c7);
  min-height:100vh;
 }
+
 .box{
  max-width:440px;
  margin:20px auto;
@@ -24,8 +27,10 @@ body{
  border-radius:18px;
  box-shadow:0 8px 25px #0003;
 }
+
 h1{text-align:center;color:#087f5b}
 p{text-align:center;color:#666}
+
 input{
  width:100%;
  padding:14px;
@@ -34,6 +39,7 @@ input{
  border-radius:9px;
  font-size:15px;
 }
+
 button{
  width:100%;
  padding:15px;
@@ -44,15 +50,23 @@ button{
  border-radius:9px;
  font-size:16px;
  font-weight:bold;
+ cursor:pointer;
 }
-button:disabled{opacity:.6}
+
+button:disabled{
+ opacity:.6;
+ cursor:not-allowed;
+}
+
 #hasil{
  margin-top:15px;
  padding:12px;
  border-radius:8px;
  text-align:center;
  line-height:1.5;
+ overflow-wrap:anywhere;
 }
+
 .kembali{
  display:block;
  text-align:center;
@@ -63,34 +77,55 @@ button:disabled{opacity:.6}
 </head>
 
 <body>
+
 <div class="box">
 
 <h1>🛍️ Berkahshop</h1>
 <p>Daftar menjadi mitra penjual Berkahshop</p>
 
-<form id="formDaftar" onsubmit="return false;">
+<form id="formDaftar">
 
-<input id="nama" placeholder="Nama lengkap" required>
+<input id="nama"
+ type="text"
+ placeholder="Nama lengkap"
+ autocomplete="name"
+ required>
 
-<input id="toko" placeholder="Nama toko" required>
+<input id="toko"
+ type="text"
+ placeholder="Nama toko"
+ required>
 
-<input id="wa" type="tel" placeholder="Nomor WhatsApp" required>
+<input id="wa"
+ type="tel"
+ placeholder="Nomor WhatsApp"
+ autocomplete="tel"
+ required>
 
-<input id="email" type="email" placeholder="Alamat email" required>
+<input id="email"
+ type="email"
+ placeholder="Alamat email"
+ autocomplete="email"
+ required>
 
-<input id="password" type="password"
-placeholder="Buat password (minimal 6 karakter)"
-minlength="6" required>
+<input id="password"
+ type="password"
+ placeholder="Buat password (minimal 6 karakter)"
+ minlength="6"
+ autocomplete="new-password"
+ required>
+
 <button id="tombol" type="submit">
 DAFTAR SEKARANG
 </button>
 
-
 </form>
 
-<div id="hasil"></div>
+<div id="hasil" role="status"></div>
 
-<a class="kembali" href="index.html">← Kembali ke Berkahshop</a>
+<a class="kembali" href="index.html">
+← Kembali ke Berkahshop
+</a>
 
 </div>
 
@@ -101,24 +136,26 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
 "sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0";
 
-const db = supabase.createClient(
+const db = window.supabase.createClient(
 SUPABASE_URL,
 SUPABASE_KEY
 );
 
-document.getElementById("formDaftar")
-.addEventListener("submit", async function(e){
+const form = document.getElementById("formDaftar");
+const tombol = document.getElementById("tombol");
+const hasil = document.getElementById("hasil");
+
+form.addEventListener("submit", async function(e){
 
 e.preventDefault();
+
+if(!form.reportValidity()) return;
 
 const nama = document.getElementById("nama").value.trim();
 const toko = document.getElementById("toko").value.trim();
 const wa = document.getElementById("wa").value.trim();
 const email = document.getElementById("email").value.trim();
 const password = document.getElementById("password").value;
-
-const hasil = document.getElementById("hasil");
-const tombol = document.getElementById("tombol");
 
 if(password.length < 6){
  hasil.innerText = "Password minimal 6 karakter.";
@@ -127,15 +164,15 @@ if(password.length < 6){
 
 tombol.disabled = true;
 tombol.innerText = "MEMPROSES...";
-hasil.innerText = "Sedang membuat akun penjual...";
+hasil.innerText = "Sedang mengirim pendaftaran...";
 
 try{
 
 const {data,error} = await db.auth.signUp({
-console.log("DATA PENDAFTARAN:", data.user.user_metadata);
-console.log("EMAIL:", data.user.email);
+
  email: email,
  password: password,
+
  options:{
   data:{
    full_name: nama,
@@ -143,21 +180,31 @@ console.log("EMAIL:", data.user.email);
    whatsapp: wa
   }
  }
+
 });
 
-if(error) throw error;
+if(error){
+ throw error;
+}
+
+if(!data.user){
+ throw new Error("Akun belum berhasil dibuat. Silakan coba lagi.");
+}
 
 hasil.innerText =
-"✅ Pendaftaran akun berhasil dikirim! " +
-"Silakan periksa email untuk konfirmasi jika diminta. " +
-"Status pendaftaran toko Anda: MENUNGGU PERSETUJUAN ADMIN.";
+"✅ PENDAFTARAN BERHASIL DIKIRIM!\n\n" +
+"Nama: " + nama + "\n" +
+"Nama toko: " + toko + "\n\n" +
+"Silakan periksa email untuk konfirmasi akun jika diminta.\n\n" +
+"Status toko: MENUNGGU PERSETUJUAN ADMIN.";
 
-document.getElementById("formDaftar").reset();
+form.reset();
 
 }catch(error){
 
-hasil.innerText = "❌ Gagal mendaftar: " + error.message;
- 
+hasil.innerText =
+"❌ GAGAL MENDAFTAR:\n" + error.message;
+
 }finally{
 
 tombol.disabled = false;
@@ -166,8 +213,8 @@ tombol.innerText = "DAFTAR SEKARANG";
 }
 
 });
+
 </script>
 
 </body>
 </html>
-   
