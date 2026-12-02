@@ -9,25 +9,134 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f5f5f5;color:#222}
-header{background:linear-gradient(120deg,#673ab7,#9c27b0);color:white;padding:24px;text-align:center}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f5f5f5;
+ color:#222;
+}
+header{
+ background:linear-gradient(120deg,#673ab7,#9c27b0);
+ color:white;
+ padding:25px 15px;
+ text-align:center;
+}
 header h1{margin:0 0 8px}
-.search{padding:15px;text-align:center;background:white}
-input{padding:12px;border:1px solid #ddd;border-radius:8px;width:100%;max-width:500px}
-nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:12px;background:white}
-nav button{border:0;background:#eee;padding:10px 15px;border-radius:20px;cursor:pointer}
-.container{padding:15px;max-width:1100px;margin:auto}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:15px}
-.card{background:white;border-radius:12px;padding:12px;box-shadow:0 2px 8px #ddd}
-.card img{width:100%;height:150px;object-fit:contain;border-radius:8px;background:#fafafa}
+.search{
+ padding:15px;
+ text-align:center;
+ background:white;
+}
+input{
+ padding:12px;
+ border:1px solid #ddd;
+ border-radius:8px;
+ width:100%;
+ max-width:500px;
+}
+nav{
+ display:flex;
+ justify-content:center;
+ gap:10px;
+ flex-wrap:wrap;
+ padding:12px;
+ background:white;
+}
+nav button,nav a{
+ border:0;
+ background:#eee;
+ padding:11px 15px;
+ border-radius:20px;
+ cursor:pointer;
+ text-decoration:none;
+ color:#222;
+ font-weight:bold;
+ font-size:13px;
+}
+nav .admin{
+ background:#673ab7;
+ color:white;
+}
+.container{
+ padding:15px;
+ max-width:1100px;
+ margin:auto;
+}
+.products{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+ gap:15px;
+}
+.card{
+ background:white;
+ border-radius:12px;
+ padding:12px;
+ box-shadow:0 2px 8px #ddd;
+}
+.card img{
+ width:100%;
+ height:150px;
+ object-fit:contain;
+ border-radius:8px;
+ background:#fafafa;
+}
 .card h3{font-size:16px}
-.price{color:#e65100;font-weight:bold}
-.buy{background:#673ab7;color:white;border:0;border-radius:7px;padding:10px;width:100%;cursor:pointer}
-.cart{background:white;padding:18px;margin-top:25px;border-radius:12px}
-.cart-item{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #eee}
-.checkout{background:#128c50;color:white;border:0;padding:13px;border-radius:8px;width:100%;font-weight:bold;cursor:pointer}
-footer{background:#333;color:white;text-align:center;padding:20px;margin-top:30px}
-#status{text-align:center;color:#555;padding:8px;font-size:13px}
+.price{
+ color:#e65100;
+ font-weight:bold;
+}
+.buy{
+ background:#673ab7;
+ color:white;
+ border:0;
+ border-radius:7px;
+ padding:11px;
+ width:100%;
+ cursor:pointer;
+}
+.cart{
+ background:white;
+ padding:18px;
+ margin-top:25px;
+ border-radius:12px;
+}
+.cart-item{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ padding:10px 0;
+ border-bottom:1px solid #eee;
+}
+.cart-item button{
+ background:#f44336;
+ color:white;
+ border:0;
+ padding:5px 9px;
+ border-radius:5px;
+}
+.checkout{
+ background:#128c50;
+ color:white;
+ border:0;
+ padding:13px;
+ border-radius:8px;
+ width:100%;
+ font-weight:bold;
+ cursor:pointer;
+}
+footer{
+ background:#333;
+ color:white;
+ text-align:center;
+ padding:20px;
+ margin-top:30px;
+}
+#status{
+ text-align:center;
+ color:#555;
+ padding:12px;
+ font-size:13px;
+}
 </style>
 </head>
 
@@ -39,7 +148,11 @@ footer{background:#333;color:white;text-align:center;padding:20px;margin-top:30p
 </header>
 
 <div class="search">
-<input id="search" placeholder="Cari produk..." oninput="renderProducts()">
+<input
+ id="search"
+ type="search"
+ placeholder="Cari nama produk..."
+ oninput="renderProducts()">
 </div>
 
 <nav>
@@ -48,6 +161,10 @@ footer{background:#333;color:white;text-align:center;padding:20px;margin-top:30p
 <button onclick="setCategory('Fashion')">Fashion</button>
 <button onclick="setCategory('Makanan')">Makanan</button>
 <button onclick="setCategory('Rumah')">Rumah tangga</button>
+
+<a class="admin" href="./admin.html">
+MASUK ADMIN
+</a>
 </nav>
 
 <main class="container">
@@ -55,17 +172,25 @@ footer{background:#333;color:white;text-align:center;padding:20px;margin-top:30p
 <h2>🛍️ Produk Pilihan</h2>
 
 <div id="status">
-Sedang menghubungkan ke database Supabase...
+Menghubungkan ke database...
 </div>
 
 <div class="products" id="products"></div>
 
 <section class="cart">
 <h2>🛒 Keranjang Belanja</h2>
-<div id="cartItems">Keranjang masih kosong</div>
+
+<div id="cartItems">
+Keranjang masih kosong
+</div>
+
 <h3 id="total">Total: Rp0</h3>
-<button class="checkout" onclick="checkout()">Checkout via WhatsApp</button>
+
+<button class="checkout" onclick="checkout()">
+Checkout via WhatsApp
+</button>
 </section>
+
 </main>
 
 <footer>
@@ -76,24 +201,79 @@ Sedang menghubungkan ke database Supabase...
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
+"use strict";
+
+// KONFIGURASI BERKAHSHOP
 const admin = "6281991391551";
 
-const SUPABASE_URL = "https://cauhaaqyriklxlofqsvc.supabase.co";
-const SUPABASE_KEY = "sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0";
+const SUPABASE_URL =
+"https://cauhaaqyriklxlofqsvc.supabase.co";
 
-const db = window.supabase.createClient(
+const SUPABASE_KEY =
+"sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0";
+
+// KONEKSI DATABASE
+let db = null;
+
+try {
+ if(!window.supabase){
+  throw new Error("Library Supabase tidak berhasil dimuat.");
+ }
+
+ db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
-);
+ );
 
-// Produk lama tetap tersedia sebagai cadangan
+}catch(error){
+ document.getElementById("status").textContent =
+ "Koneksi gagal: " + error.message;
+}
+
+// PRODUK CADANGAN
 const demoProducts = [
-{id:"demo1",name:"Smartphone",price:1500000,category:"Elektronik",image:"https://placehold.co/300x200?text=Smartphone"},
-{id:"demo2",name:"Headphone",price:150000,category:"Elektronik",image:"https://placehold.co/300x200?text=Headphone"},
-{id:"demo3",name:"Kaos Pria",price:75000,category:"Fashion",image:"https://placehold.co/300x200?text=Kaos"},
-{id:"demo4",name:"Sepatu",price:175000,category:"Fashion",image:"https://placehold.co/300x200?text=Sepatu"},
-{id:"demo5",name:"Kopi Jahe",price:5000,category:"Makanan",image:"https://placehold.co/300x200?text=Kopi+Jahe"},
-{id:"demo6",name:"Minyak Wangi",price:25000,category:"Rumah",image:"https://placehold.co/300x200?text=Parfum"}
+ {
+  id:"demo1",
+  name:"Smartphone",
+  price:1500000,
+  category:"Elektronik",
+  image:"https://placehold.co/300x200?text=Smartphone"
+ },
+ {
+  id:"demo2",
+  name:"Headphone",
+  price:150000,
+  category:"Elektronik",
+  image:"https://placehold.co/300x200?text=Headphone"
+ },
+ {
+  id:"demo3",
+  name:"Kaos Pria",
+  price:75000,
+  category:"Fashion",
+  image:"https://placehold.co/300x200?text=Kaos"
+ },
+ {
+  id:"demo4",
+  name:"Sepatu",
+  price:175000,
+  category:"Fashion",
+  image:"https://placehold.co/300x200?text=Sepatu"
+ },
+ {
+  id:"demo5",
+  name:"Kopi Jahe",
+  price:5000,
+  category:"Makanan",
+  image:"https://placehold.co/300x200?text=Kopi+Jahe"
+ },
+ {
+  id:"demo6",
+  name:"Minyak Wangi",
+  price:25000,
+  category:"Rumah",
+  image:"https://placehold.co/300x200?text=Parfum"
+ }
 ];
 
 let products = [...demoProducts];
@@ -101,40 +281,79 @@ let cart = [];
 let category = "Semua";
 
 function rupiah(n){
- return "Rp"+Number(n || 0).toLocaleString("id-ID");
+ return "Rp" + Number(n || 0).toLocaleString("id-ID");
 }
 
+// KATEGORI
 function setCategory(c){
- category=c;
+ category = c;
  renderProducts();
 }
 
+// TAMPILKAN PRODUK
 function renderProducts(){
- const q=document.getElementById("search").value.toLowerCase();
 
- const list=products.filter(p=>
- (category==="Semua" || p.category.toLowerCase().includes(category.toLowerCase())) &&
- p.name.toLowerCase().includes(q)
+ const q = document
+  .getElementById("search")
+  .value.toLowerCase()
+  .trim();
+
+ const list = products.filter(p =>
+  (category === "Semua" ||
+   String(p.category).toLowerCase().includes(category.toLowerCase())) &&
+  String(p.name).toLowerCase().includes(q)
  );
 
- document.getElementById("products").innerHTML =
- list.length ? list.map(p=>`
- <div class="card">
- <img src="${p.image || 'https://placehold.co/300x200?text=Produk'}"
- alt="${p.name}"
- onerror="this.src='https://placehold.co/300x200?text=Foto+Tidak+Tersedia'">
- <h3>${p.name}</h3>
- <p class="price">${rupiah(p.price)}</p>
- <button class="buy" onclick="addCart('${p.id}')">+ Keranjang</button>
- </div>
- `).join("") : "<p>Produk tidak ditemukan.</p>";
+ const box = document.getElementById("products");
+
+ if(!list.length){
+  box.innerHTML = "<p>Produk tidak ditemukan.</p>";
+  return;
+ }
+
+ box.innerHTML = list.map(p => `
+  <div class="card">
+   <img
+    src="${escapeHTML(p.image || 'https://placehold.co/300x200?text=Produk')}"
+    alt="${escapeHTML(p.name)}"
+    onerror="this.src='https://placehold.co/300x200?text=Foto+Tidak+Tersedia'">
+
+   <h3>${escapeHTML(p.name)}</h3>
+   <p class="price">${rupiah(p.price)}</p>
+
+   <button class="buy"
+    onclick="addCart('${escapeHTML(p.id)}')">
+    + Keranjang
+   </button>
+  </div>
+ `).join("");
 }
 
+// AMANKAN TEKS PRODUK
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ })[c]);
+}
+
+// AMBIL PRODUK SUPABASE
 async function loadProducts(){
- const status=document.getElementById("status");
+
+ const status = document.getElementById("status");
+
+ if(!db){
+  status.textContent = "Database belum terhubung. Produk contoh ditampilkan.";
+  renderProducts();
+  return;
+ }
 
  try{
-  const {data,error}=await db
+
+  const {data,error} = await db
    .from("products")
    .select("*")
    .order("id",{ascending:true});
@@ -142,112 +361,173 @@ async function loadProducts(){
   if(error) throw error;
 
   if(data && data.length){
-   const databaseProducts=data.map((p,i)=>({
+
+   const databaseProducts = data.map((p,i)=>({
     id:"db"+p.id,
     name:p.name || p.nama || p.product_name || "Produk",
     price:Number(p.price || p.harga || 0),
     category:p.category || p.kategori || "Rumah",
-    image:p.image_url || p.image || p.foto || "",
-    description:p.description || ""
+    image:p.image_url || p.image || p.foto || ""
    }));
 
-   // Produk database ditampilkan bersama produk lama.
-   // Jika nama sama, produk database yang digunakan.
-   const dbNames=databaseProducts.map(p=>p.name.toLowerCase());
-   products=[
+   const dbNames = databaseProducts.map(
+    p=>p.name.toLowerCase()
+   );
+
+   products = [
     ...databaseProducts,
-    ...demoProducts.filter(p=>!dbNames.includes(p.name.toLowerCase()))
+    ...demoProducts.filter(
+     p=>!dbNames.includes(p.name.toLowerCase())
+    )
    ];
 
-   status.textContent="Produk berhasil dimuat dari Supabase.";
+   status.textContent =
+    "Produk berhasil dimuat dari database.";
+
   }else{
-   status.textContent="Belum ada data produk di Supabase.";
+
+   status.textContent =
+    "Belum ada produk di database. Produk contoh ditampilkan.";
+
   }
 
   renderProducts();
 
  }catch(error){
-  status.textContent="Gagal mengambil produk: "+error.message;
+
+  status.textContent =
+   "Gagal mengambil produk: " + error.message;
+
   renderProducts();
-  console.error("Kesalahan Supabase:",error);
+
+  console.error(error);
  }
 }
 
+// TAMBAH KERANJANG
 function addCart(id){
- const item=cart.find(x=>x.id===id);
- if(item)item.qty++;
- else cart.push({id:id,qty:1});
+
+ const item = cart.find(x=>x.id===id);
+
+ if(item){
+  item.qty++;
+ }else{
+  cart.push({id:id,qty:1});
+ }
+
  renderCart();
 }
 
+// TAMPILKAN KERANJANG
 function renderCart(){
- let total=0;
- const box=document.getElementById("cartItems");
 
- if(cart.length===0){
-  box.innerHTML="Keranjang masih kosong";
+ let total = 0;
+
+ const box = document.getElementById("cartItems");
+
+ if(cart.length === 0){
+
+  box.innerHTML = "Keranjang masih kosong";
+
  }else{
-  box.innerHTML=cart.map(item=>{
-   const p=products.find(x=>x.id===item.id);
-   if(!p)return "";
-   const sub=p.price*item.qty;
-   total+=sub;
 
-   return `<div class="cart-item">
-   <span>${p.name} x ${item.qty}</span>
-   <span>${rupiah(sub)}
-   <button onclick="removeCart('${p.id}')">Hapus</button>
-   </span></div>`;
+  box.innerHTML = cart.map(item=>{
+
+   const p = products.find(x=>x.id===item.id);
+
+   if(!p) return "";
+
+   const sub = p.price * item.qty;
+
+   total += sub;
+
+   return `
+    <div class="cart-item">
+     <span>${escapeHTML(p.name)} x ${item.qty}</span>
+     <span>
+      ${rupiah(sub)}
+      <button onclick="removeCart('${escapeHTML(p.id)}')">
+       Hapus
+      </button>
+     </span>
+    </div>
+   `;
+
   }).join("");
  }
 
- document.getElementById("total").textContent="Total: "+rupiah(total);
+ document.getElementById("total").textContent =
+  "Total: " + rupiah(total);
 }
 
+// HAPUS KERANJANG
 function removeCart(id){
- cart=cart.filter(x=>x.id!==id);
+
+ cart = cart.filter(x=>x.id!==id);
+
  renderCart();
 }
 
+// CHECKOUT WHATSAPP
 function checkout(){
- if(cart.length===0){
+
+ if(cart.length === 0){
   alert("Keranjang masih kosong!");
   return;
  }
 
- const nama=prompt("Nama lengkap:");
- if(!nama || !nama.trim())return;
+ const nama = prompt("Nama lengkap:");
 
- const hp=prompt("Nomor HP:");
- if(!hp || !hp.trim())return;
+ if(!nama || !nama.trim()) return;
 
- const alamat=prompt("Alamat pengiriman:");
- if(!alamat || !alamat.trim())return;
+ const hp = prompt("Nomor HP:");
 
- let total=0;
- const daftar=cart.map(item=>{
-  const p=products.find(x=>x.id===item.id);
-  const sub=p.price*item.qty;
-  total+=sub;
-  return `- ${p.name} x ${item.qty} = ${rupiah(sub)}`;
- }).join("\n");
+ if(!hp || !hp.trim()) return;
 
- const pesan=
- `PESANAN BERKAHSHOP\n\n`+
- `Nama: ${nama}\nHP: ${hp}\nAlamat: ${alamat}\n\n`+
- `Produk:\n${daftar}\n\nTotal: ${rupiah(total)}\n\nMohon konfirmasi pesanan saya.`;
+ const alamat = prompt("Alamat pengiriman:");
 
- window.open(
-  "https://wa.me/"+admin+"?text="+encodeURIComponent(pesan),
-  "_blank"
- );
+ if(!alamat || !alamat.trim()) return;
+
+ let total = 0;
+
+ const daftar = cart.map(item=>{
+
+  const p = products.find(x=>x.id===item.id);
+
+  if(!p) return "";
+
+  const sub = p.price * item.qty;
+
+  total += sub;
+
+  return "- " + p.name +
+   " x " + item.qty +
+   " = " + rupiah(sub);
+
+ }).filter(Boolean).join("\n");
+
+ const pesan =
+  "PESANAN BERKAHSHOP\n\n" +
+  "Nama: " + nama + "\n" +
+  "HP: " + hp + "\n" +
+  "Alamat: " + alamat + "\n\n" +
+  "Produk:\n" + daftar + "\n\n" +
+  "Total: " + rupiah(total) + "\n\n" +
+  "Mohon konfirmasi pesanan saya.";
+
+ const url =
+  "https://wa.me/" + admin +
+  "?text=" + encodeURIComponent(pesan);
+
+ window.open(url,"_blank");
 }
 
+// JALANKAN
 renderProducts();
 renderCart();
 loadProducts();
+
 </script>
 
 </body>
 </html>
- 
