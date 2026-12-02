@@ -242,6 +242,106 @@ async function cekAdmin(){
  muatProduk();
 }
 
+async function muatPenjual(){
+ const daftar = document.getElementById("daftarPenjual");
+ daftar.innerHTML = "Memuat pendaftaran penjual...";
+
+ const {data,error} = await db
+  .from("profiles")
+  .select("*")
+  .neq("role","admin")
+  .not("store_name","is",null)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  daftar.innerHTML =
+   "Gagal mengambil data: " + aman(error.message);
+  return;
+ }
+
+ if(!data || data.length === 0){
+  daftar.innerHTML = "Belum ada pendaftaran penjual.";
+  return;
+ }
+
+ daftar.innerHTML = "";
+
+ data.forEach(p=>{
+  const status = p.status || "pending";
+
+  const kartu = document.createElement("div");
+  kartu.style.cssText =
+   "border:1px solid #ddd;padding:15px;border-radius:12px;margin-top:12px";
+
+  const info = document.createElement("div");
+  info.innerHTML = `
+   <h3>${aman(p.store_name)}</h3>
+   <p>Nama: ${aman(p.name)}</p>
+   <p>Email: ${aman(p.email)}</p>
+   <p>WhatsApp: ${aman(p.whatsapp)}</p>
+   <p>Status: <b>${aman(status)}</b></p>
+  `;
+
+  kartu.appendChild(info);
+
+  if(status === "pending"){
+   const setuju = document.createElement("button");
+   setuju.className = "green";
+   setuju.textContent = "SETUJUI";
+   setuju.onclick = ()=>setujuiPenjual(p.id);
+
+   const tolak = document.createElement("button");
+   tolak.className = "red";
+   tolak.textContent = "TOLAK";
+   tolak.onclick = ()=>tolakPenjual(p.id);
+
+   kartu.append(setuju,tolak);
+  }
+
+  daftar.appendChild(kartu);
+ });
+}
+
+async function setujuiPenjual(id){
+ if(!confirm("Setujui pendaftaran penjual ini?")) return;
+
+ const {error} = await db
+  .from("profiles")
+  .update({
+   role:"penjual",
+   status:"approved"
+  })
+  .eq("id",id);
+
+ if(error){
+  alert("Gagal menyetujui: "+error.message);
+  return;
+ }
+
+ alert("Penjual berhasil disetujui!");
+ muatPenjual();
+}
+
+async function tolakPenjual(id){
+ if(!confirm("Yakin ingin menolak pendaftaran ini?")) return;
+
+ const {error} = await db
+  .from("profiles")
+  .update({
+   role:"pembeli",
+   status:"rejected"
+  })
+  .eq("id",id);
+
+ if(error){
+  alert("Gagal menolak: "+error.message);
+  return;
+ }
+
+ alert("Pendaftaran penjual ditolak.");
+ muatPenjual();
+}
+
 async function muatProduk(){
  const daftar = document.getElementById("daftarProduk");
  daftar.innerHTML = "Memuat produk...";
