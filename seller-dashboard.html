@@ -115,8 +115,7 @@ async function startDashboard(){
     return;
   }
   currentProfile = profile;
-  el("welcome").textContent = "Halo, " + (profile.full_name || profile.nama || "Penjual") +
-    (profile.store_name ? " · Toko: " + profile.store_name : "");
+  el("welcome").textContent = "Halo, " + (profile.full_name || "Penjual");
   await loadProducts();
 }
 
