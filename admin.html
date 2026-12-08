@@ -112,18 +112,92 @@ function aman(teks){
  return el.innerHTML;
 }
 
-// LOGIN ADMIN
+// LOGIN ADMIN BERKAHSHOP
 async function masuk(){
- const pesan=document.getElementById("pesan");
- const btn=document.getElementById("loginBtn");
- pesan.textContent="Memeriksa login...";
- btn.disabled=true;
- try{
-  const {error}=await db.auth.signInWithPassword({
-   email:document.getElementById("email").value.trim(),
-   password:document.getElementById("password").value
-  });
-  if(error){pesan.textContent="Login gagal: "+error.message;return;}
+  const pesan = document.getElementById("pesan");
+  const btn = document.getElementById("loginBtn");
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || !password){
+    pesan.textContent = "Masukkan email dan password admin.";
+    return;
+  }
+
+  btn.disabled = true;
+  pesan.textContent = "Sedang memeriksa login...";
+
+  try {
+    const {data, error} = await db.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if(error){
+      pesan.textContent = "Login gagal: " + error.message;
+      return;
+    }
+
+    if(!data.user){
+      pesan.textContent = "Akun tidak ditemukan.";
+      return;
+    }
+
+    await cekAdmin();
+
+  } catch(error) {
+    pesan.textContent = "Kesalahan: " + error.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// PEMERIKSAAN ADMIN
+async function cekAdmin(){
+  const pesan = document.getElementById("pesan");
+
+  try {
+    const {data, error} = await db.auth.getUser();
+
+    if(error || !data.user){
+      pesan.textContent = "Sesi login tidak ditemukan.";
+      return;
+    }
+
+    const {data:profil, error:errProfil} = await db
+      .from("profiles")
+      .select("role")
+      .eq("id", data.user.id)
+      .maybeSingle();
+
+    if(errProfil){
+      pesan.textContent = "Gagal memeriksa administrator: " + errProfil.message;
+      await db.auth.signOut();
+      return;
+    }
+
+    if(!profil || profil.role !== "admin"){
+      pesan.textContent = "Akun ini bukan administrator.";
+      await db.auth.signOut();
+      return;
+    }
+
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+
+    pesan.textContent = "";
+
+    await Promise.all([
+      muatProduk(),
+      muatPenjual()
+    ]);
+
+  } catch(error) {
+    pesan.textContent = "Kesalahan: " + error.message;
+  }
+}
+
+return;}
   await cekAdmin();
  }catch(e){
   pesan.textContent="Kesalahan: "+e.message;
