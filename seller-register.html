@@ -24,7 +24,7 @@ body{
 }
 h1{text-align:center;color:#087f5b}
 p{text-align:center;color:#666}
-input{
+input,textarea{
  width:100%;padding:14px;margin:8px 0;
  border:1px solid #ccc;border-radius:9px;
  font-size:15px;
@@ -58,10 +58,7 @@ button:disabled{opacity:.6}
 <input id="nama" placeholder="Nama lengkap" required>
 <input id="toko" placeholder="Nama toko" required>
 <input id="wa" type="tel" placeholder="Nomor WhatsApp" required>
-<input id="email" type="email" placeholder="Alamat email" required>
-<input id="password" type="password"
-placeholder="Buat password (minimal 6 karakter)"
-minlength="6" required>
+<textarea id="alamat" placeholder="Alamat toko (opsional)" rows="3"></textarea>
 
 <button id="tombol" type="submit">
 DAFTAR SEKARANG
@@ -80,79 +77,50 @@ const SUPABASE_URL =
 const SUPABASE_KEY =
 "sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0";
 
+const db = window.supabase.createClient(
+ SUPABASE_URL,SUPABASE_KEY
+);
+
 const form = document.getElementById("formDaftar");
 const hasil = document.getElementById("hasil");
 const tombol = document.getElementById("tombol");
 
-if (!window.supabase) {
- hasil.innerText =
- "Gagal memuat sistem pendaftaran. Periksa koneksi internet lalu muat ulang halaman.";
+form.addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ const data = {
+  full_name: document.getElementById("nama").value.trim(),
+  store_name: document.getElementById("toko").value.trim(),
+  whatsapp: document.getElementById("wa").value.trim(),
+  address: document.getElementById("alamat").value.trim(),
+  status: "pending"
+ };
+
  tombol.disabled = true;
-} else {
+ tombol.innerText = "MENGIRIM...";
+ hasil.innerText = "Sedang mengirim pendaftaran...";
 
- const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
- );
+ try{
+  const {error} = await db
+   .from("seller_applications")
+   .insert([data]);
 
- form.addEventListener("submit", async function(e) {
-  e.preventDefault();
+  if(error) throw error;
 
-  const nama = document.getElementById("nama").value.trim();
-  const toko = document.getElementById("toko").value.trim();
-  const wa = document.getElementById("wa").value.trim();
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+  hasil.innerText =
+   "✅ Pendaftaran berhasil dikirim! " +
+   "Silakan tunggu pemeriksaan dan persetujuan admin Berkahshop.";
 
-  if (password.length < 6) {
-   hasil.innerText = "Password minimal 6 karakter.";
-   return;
-  }
+  form.reset();
 
-  tombol.disabled = true;
-  tombol.innerText = "MEMPROSES...";
-  hasil.innerText = "Sedang mengirim pendaftaran...";
-
-  try {
-   const { data, error } = await db.auth.signUp({
-    email: email,
-    password: password,
-    options: {
-     data: {
-      full_name: nama,
-      store_name: toko,
-      whatsapp: wa
-     }
-    }
-   });
-
-   if (error) throw error;
-
-   console.log("Hasil pendaftaran:", data);
-
-   if (data.user) {
-    hasil.innerText =
-     "✅ Pendaftaran akun berhasil dikirim! " +
-     "Silakan periksa email untuk konfirmasi jika diminta. " +
-     "Data yang kamu isi tetap ditampilkan. " +
-     "Status akun: MENUNGGU PROSES SELANJUTNYA.";
-   } else {
-    hasil.innerText =
-     "Pendaftaran belum dapat dipastikan. Silakan coba lagi.";
-   }
-
-  } catch (error) {
-   console.error("Kesalahan pendaftaran:", error);
-   hasil.innerText = "❌ Gagal mendaftar: " + error.message;
-
-  } finally {
-   tombol.disabled = false;
-   tombol.innerText = "DAFTAR SEKARANG";
-  }
- });
-}
+ }catch(error){
+  hasil.innerText =
+   "❌ Gagal mengirim: "+error.message;
+ }finally{
+  tombol.disabled = false;
+  tombol.innerText = "DAFTAR SEKARANG";
+ }
+});
 </script>
-
 </body>
 </html>
- 
