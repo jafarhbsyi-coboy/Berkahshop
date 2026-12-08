@@ -15,7 +15,7 @@ header h1{margin:0;font-size:26px}
 .card{background:white;padding:20px;border-radius:16px;margin-bottom:18px;box-shadow:0 5px 20px #00000010}
 input,textarea{width:100%;padding:13px;margin:7px 0 13px;border:1px solid #ddd;border-radius:9px;font-size:15px}
 button{border:0;padding:12px 17px;border-radius:9px;color:white;background:#592cc9;font-weight:bold;cursor:pointer;margin:4px}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 .green{background:#079b70}
 .red{background:#e44858}
 .blue{background:#1687e8}
@@ -29,10 +29,16 @@ button:disabled{opacity:.5}
 .product img{width:100%;height:170px;object-fit:cover;background:#eee}
 .product-info{padding:14px}
 .price{color:#078d67;font-weight:bold;font-size:18px}
-.hidden{display:none}
+.hidden{display:none!important}
 .seller{border:1px solid #ddd;padding:15px;border-radius:12px;margin-top:12px;background:#fff}
 .status{display:inline-block;padding:5px 10px;border-radius:20px;background:#eee;font-size:12px;font-weight:bold}
-@media(max-width:500px){.stats{grid-template-columns:1fr}header h1{font-size:22px}}
+#pesan,#pesanProduk{margin-top:12px;overflow-wrap:anywhere}
+.notice{padding:12px;border-radius:9px;background:#f2efff;margin-top:10px;overflow-wrap:anywhere}
+@media(max-width:500px){
+.stats{grid-template-columns:1fr}
+header h1{font-size:22px}
+.card{padding:15px}
+}
 </style>
 </head>
 <body>
@@ -44,51 +50,83 @@ button:disabled{opacity:.5}
 
 <div class="container">
 
+<!-- LOGIN -->
 <div class="card" id="login">
 <h2>🔐 Login Administrator</h2>
 <label>Email Admin</label>
-<input id="email" type="email" placeholder="Masukkan email admin">
+<input id="email" type="email" placeholder="Masukkan email admin" autocomplete="username">
+
 <label>Password</label>
-<input id="password" type="password" placeholder="Masukkan password">
+<input id="password" type="password" placeholder="Masukkan password" autocomplete="current-password">
+
 <button class="blue" id="loginBtn" onclick="masuk()">MASUK ADMIN</button>
 <div id="pesan"></div>
 </div>
 
+<!-- DASHBOARD -->
 <div id="dashboard" class="hidden">
 
-<div class="stats">
-<div class="stat"><div>📦 Total Produk</div><h2 id="total">0</h2></div>
-<div class="stat"><div>📊 Total Stok</div><h2 id="stok">0</h2></div>
-<div class="stat"><div>💰 Nilai Produk</div><h2 id="nilai">Rp0</h2></div>
+<div class="card">
+<h2>👋 Selamat Datang Administrator</h2>
+<p id="adminEmail"></p>
 </div>
 
+<div class="stats">
+<div class="stat">
+<div>📦 Total Produk</div>
+<h2 id="total">0</h2>
+</div>
+<div class="stat">
+<div>📊 Total Stok</div>
+<h2 id="stok">0</h2>
+</div>
+<div class="stat">
+<div>💰 Nilai Produk</div>
+<h2 id="nilai">Rp0</h2>
+</div>
+</div>
+
+<!-- PRODUK -->
 <div class="card">
 <h2>➕ Tambah / Edit Produk</h2>
+
 <input type="hidden" id="produkId">
+<input type="hidden" id="gambarLama">
+
 <label>Nama Produk</label>
 <input id="nama" placeholder="Nama produk">
+
 <label>Harga (Rp)</label>
 <input id="harga" type="number" min="0" placeholder="Harga produk">
+
 <label>Kategori</label>
 <input id="kategori" placeholder="Kategori produk">
+
 <label>Stok</label>
 <input id="jumlahStok" type="number" min="0" placeholder="Jumlah stok">
+
 <label>Deskripsi</label>
-<textarea id="deskripsi" placeholder="Deskripsi produk"></textarea>
+<textarea id="deskripsi" rows="4" placeholder="Deskripsi produk"></textarea>
+
 <label>Foto Produk</label>
 <input id="foto" type="file" accept="image/*">
-<button class="green" onclick="simpanProduk()">SIMPAN PRODUK</button>
+
+<button class="green" id="simpanBtn" onclick="simpanProduk()">SIMPAN PRODUK</button>
 <button class="red" onclick="bersihkan()">BATAL / RESET</button>
+
 <div id="pesanProduk"></div>
 </div>
 
+<!-- PENJUAL -->
 <div class="card">
 <h2>🏪 Persetujuan Pendaftaran Penjual</h2>
-<p>Daftar penjual dari formulir pendaftaran.</p>
+<p>Daftar seluruh penjual yang mendaftar melalui formulir Berkahshop.</p>
+
 <button class="blue" onclick="muatPenjual()">🔄 MUAT ULANG PENJUAL</button>
-<div id="daftarPenjual">Data penjual akan dimuat setelah login.</div>
+<div id="daftarPenjual">Memuat daftar penjual...</div>
 </div>
 
+<!-- DAFTAR PRODUK -->
 <div class="card">
 <h2>📦 Daftar Produk Berkahshop</h2>
 <button class="blue" onclick="muatProduk()">🔄 MUAT ULANG PRODUK</button>
@@ -96,312 +134,643 @@ button:disabled{opacity:.5}
 </div>
 
 <button class="red" onclick="keluar()">KELUAR ADMIN</button>
+
 </div>
 </div>
 
 <script>
-const SUPABASE_URL="https://cauhaaqyriklxlofqsvc.supabase.co";
-const SUPABASE_KEY="sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+"use strict";
 
-const rupiah=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
+// KONFIGURASI SUPABASE
+const SUPABASE_URL =
+"https://cauhaaqyriklxlofqsvc.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_zEWRBwZiW5G-7CDrjfqDPQ_kAtJthh0";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY,
+{
+auth:{
+persistSession:true,
+autoRefreshToken:true,
+detectSessionInUrl:true
+}
+}
+);
+
+const $ = id => document.getElementById(id);
+
+const rupiah = n =>
+"Rp"+Number(n||0).toLocaleString("id-ID");
 
 function aman(teks){
- const el=document.createElement("div");
- el.textContent=teks==null||teks===""?"-":String(teks);
- return el.innerHTML;
+const el=document.createElement("div");
+el.textContent=teks==null||teks===""?"-":String(teks);
+return el.innerHTML;
 }
 
-// LOGIN ADMIN BERKAHSHOP
+function pesanLogin(teks){
+$("pesan").textContent=teks;
+}
+
+// ==================================
+// LOGIN ADMIN
+// ==================================
+
+let sedangMemeriksa=false;
+
 async function masuk(){
-  const pesan = document.getElementById("pesan");
-  const btn = document.getElementById("loginBtn");
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
 
-  if(!email || !password){
-    pesan.textContent = "Masukkan email dan password admin.";
-    return;
-  }
+const btn=$("loginBtn");
+const email=$("email").value.trim();
+const password=$("password").value;
 
-  btn.disabled = true;
-  pesan.textContent = "Sedang memeriksa login...";
-
-  try {
-    const {data, error} = await db.auth.signInWithPassword({
-      email: email,
-      password: password
-    });
-
-    if(error){
-      pesan.textContent = "Login gagal: " + error.message;
-      return;
-    }
-
-    if(!data.user){
-      pesan.textContent = "Akun tidak ditemukan.";
-      return;
-    }
-
-    await cekAdmin();
-
-  } catch(error) {
-    pesan.textContent = "Kesalahan: " + error.message;
-  } finally {
-    btn.disabled = false;
-  }
+if(!email||!password){
+pesanLogin("Masukkan email dan password admin.");
+return;
 }
 
-// PEMERIKSAAN ADMIN
+btn.disabled=true;
+pesanLogin("Menghubungkan ke Supabase...");
+
+try{
+
+const {data,error}=await db.auth.signInWithPassword({
+email:email,
+password:password
+});
+
+if(error){
+pesanLogin("Login gagal: "+error.message);
+return;
+}
+
+if(!data.user){
+pesanLogin("Akun tidak ditemukan.");
+return;
+}
+
+await cekAdmin();
+
+}catch(e){
+pesanLogin("Kesalahan login: "+e.message);
+}finally{
+btn.disabled=false;
+}
+
+}
+
+// ==================================
+// CEK ADMINISTRATOR
+// ==================================
+
 async function cekAdmin(){
-  const pesan = document.getElementById("pesan");
 
-  try {
-    const {data, error} = await db.auth.getUser();
+if(sedangMemeriksa)return;
 
-    if(error || !data.user){
-      pesan.textContent = "Sesi login tidak ditemukan.";
-      return;
-    }
+sedangMemeriksa=true;
 
-    const {data:profil, error:errProfil} = await db
-      .from("profiles")
-      .select("role")
-      .eq("id", data.user.id)
-      .maybeSingle();
+const pesan=$("pesan");
 
-    if(errProfil){
-      pesan.textContent = "Gagal memeriksa administrator: " + errProfil.message;
-      await db.auth.signOut();
-      return;
-    }
+try{
 
-    if(!profil || profil.role !== "admin"){
-      pesan.textContent = "Akun ini bukan administrator.";
-      await db.auth.signOut();
-      return;
-    }
+pesan.textContent="Memeriksa hak akses administrator...";
 
-    document.getElementById("login").classList.add("hidden");
-    document.getElementById("dashboard").classList.remove("hidden");
+const {data,error}=await db.auth.getSession();
 
-    pesan.textContent = "";
-
-    await Promise.all([
-      muatProduk(),
-      muatPenjual()
-    ]);
-
-  } catch(error) {
-    pesan.textContent = "Kesalahan: " + error.message;
-  }
+if(error){
+pesan.textContent="Gagal membaca sesi: "+error.message;
+return;
 }
 
-return;}
-  await cekAdmin();
- }catch(e){
-  pesan.textContent="Kesalahan: "+e.message;
- }finally{
-  btn.disabled=false;
- }
+const session=data.session;
+
+if(!session||!session.user){
+pesan.textContent="Sesi tidak ditemukan. Silakan login.";
+return;
 }
 
-// PEMERIKSAAN ADMIN
-async function cekAdmin(){
- const {data,error}=await db.auth.getUser();
- if(error||!data.user){alert("Silakan login kembali.");return;}
+const {data:profil,error:errProfil}=await db
+.from("profiles")
+.select("role")
+.eq("id",session.user.id)
+.maybeSingle();
 
- const {data:profil,error:errProfil}=await db
-  .from("profiles").select("role")
-  .eq("id",data.user.id).maybeSingle();
-
- if(errProfil||!profil||profil.role!=="admin"){
-  await db.auth.signOut();
-  alert("Akun ini bukan administrator: "+(errProfil?.message||""));
-  return;
- }
-
- document.getElementById("login").classList.add("hidden");
- document.getElementById("dashboard").classList.remove("hidden");
- await Promise.all([muatProduk(),muatPenjual()]);
+if(errProfil){
+pesan.textContent=
+"Gagal membaca profil administrator: "+errProfil.message;
+return;
 }
 
-// MEMUAT DAFTAR PENJUAL
+if(!profil||String(profil.role).toLowerCase()!=="admin"){
+
+pesan.textContent="Akun ini belum memiliki hak administrator.";
+
+await db.auth.signOut();
+
+return;
+}
+
+// LOGIN BERHASIL
+$("login").classList.add("hidden");
+$("dashboard").classList.remove("hidden");
+$("adminEmail").textContent="Administrator: "+session.user.email;
+
+pesan.textContent="";
+
+// MUAT DATA
+await Promise.all([
+muatProduk(),
+muatPenjual()
+]);
+
+}catch(e){
+pesan.textContent="Kesalahan pemeriksaan admin: "+e.message;
+}finally{
+sedangMemeriksa=false;
+}
+
+}
+
+// ==================================
+// PEMULIHAN SESI SAAT HALAMAN DIBUKA
+// ==================================
+
+async function periksaSesiAwal(){
+
+pesanLogin("Memeriksa sesi administrator...");
+
+try{
+
+const {data,error}=await db.auth.getSession();
+
+if(error){
+pesanLogin("Kesalahan sesi: "+error.message);
+return;
+}
+
+if(data.session){
+await cekAdmin();
+}else{
+pesanLogin("Silakan masukkan email dan password administrator.");
+}
+
+}catch(e){
+pesanLogin("Koneksi gagal: "+e.message);
+}
+
+}
+
+// ==================================
+// KELUAR ADMIN
+// ==================================
+
+async function keluar(){
+
+if(!confirm("Yakin ingin keluar dari administrator?"))return;
+
+try{
+
+const {error}=await db.auth.signOut();
+
+if(error){
+alert("Gagal keluar: "+error.message);
+return;
+}
+
+$("dashboard").classList.add("hidden");
+$("login").classList.remove("hidden");
+
+$("password").value="";
+pesanLogin("Kamu sudah keluar dari administrator.");
+
+}catch(e){
+alert("Kesalahan: "+e.message);
+}
+
+}
+
+// ==================================
+// MEMUAT PENJUAL
+// ==================================
+
 async function muatPenjual(){
- const daftar=document.getElementById("daftarPenjual");
- daftar.textContent="Memuat daftar penjual...";
 
- try{
-  const hasil=await db.from("seller_applications")
-   .select("*").order("created_at",{ascending:false});
+const daftar=$("daftarPenjual");
 
-  if(hasil.error){
-   daftar.textContent="Gagal membaca pendaftaran: "+hasil.error.message;
-   return;
-  }
+daftar.textContent="Memuat daftar penjual...";
 
-  const semua=hasil.data||[];
+try{
 
-  if(!semua.length){
-   daftar.textContent="Belum ada pendaftaran penjual.";
-   return;
-  }
+const {data,error}=await db
+.from("seller_applications")
+.select("*")
+.order("created_at",{ascending:false});
 
-  daftar.innerHTML="";
-
-  semua.forEach(p=>{
-   const status=String(p.status||"pending").toLowerCase();
-   const kartu=document.createElement("div");
-   kartu.className="seller";
-
-   const info=document.createElement("div");
-   info.innerHTML=`
-    <h3>🏪 ${aman(p.store_name)}</h3>
-    <p>Nama Lengkap: <b>${aman(p.full_name||p.nama)}</b></p>
-    <p>Email: ${aman(p.email)}</p>
-    <p>WhatsApp: ${aman(p.whatsapp)}</p>
-    <p>Status: <span class="status">${aman(status.toUpperCase())}</span></p>
-   `;
-   kartu.appendChild(info);
-
-   if(status==="pending"){
-    const setuju=document.createElement("button");
-    setuju.className="green";
-    setuju.textContent="SETUJUI";
-    setuju.onclick=()=>ubahStatusPenjual(p.id,"approved");
-
-    const tolak=document.createElement("button");
-    tolak.className="red";
-    tolak.textContent="TOLAK";
-    tolak.onclick=()=>ubahStatusPenjual(p.id,"rejected");
-
-    kartu.append(setuju,tolak);
-   }
-   daftar.appendChild(kartu);
-  });
-
- }catch(e){
-  daftar.textContent="Kesalahan: "+e.message;
- }
+if(error){
+daftar.textContent=
+"Gagal membaca pendaftaran: "+error.message;
+return;
 }
 
-// PERSETUJUAN PENJUAL MELALUI FUNGSI SQL
+const semua=data||[];
+
+if(!semua.length){
+daftar.textContent="Belum ada pendaftaran penjual.";
+return;
+}
+
+daftar.innerHTML="";
+
+semua.forEach(p=>{
+
+const status=String(p.status||"pending").toLowerCase();
+
+const kartu=document.createElement("div");
+kartu.className="seller";
+
+const info=document.createElement("div");
+
+info.innerHTML=`
+<h3>🏪 ${aman(p.store_name)}</h3>
+<p>Nama Lengkap: <b>${aman(p.full_name||p.nama)}</b></p>
+<p>Email: ${aman(p.email)}</p>
+<p>WhatsApp: ${aman(p.whatsapp)}</p>
+<p>Status: <span class="status">${aman(status.toUpperCase())}</span></p>
+`;
+
+kartu.appendChild(info);
+
+if(status==="pending"){
+
+const setuju=document.createElement("button");
+setuju.className="green";
+setuju.textContent="SETUJUI";
+setuju.onclick=()=>ubahStatusPenjual(p.id,"approved");
+
+const tolak=document.createElement("button");
+tolak.className="red";
+tolak.textContent="TOLAK";
+tolak.onclick=()=>ubahStatusPenjual(p.id,"rejected");
+
+kartu.append(setuju,tolak);
+
+}
+
+daftar.appendChild(kartu);
+
+});
+
+}catch(e){
+daftar.textContent="Kesalahan: "+e.message;
+}
+
+}
+
+// ==================================
+// PERSETUJUAN PENJUAL
+// ==================================
+
 async function ubahStatusPenjual(id,status){
- if(!confirm(status==="approved"?
-  "Setujui pendaftaran penjual ini?":
-  "Yakin ingin menolak pendaftaran ini?"))return;
 
- try{
-  const {error}=await db.rpc("admin_update_seller_status",{
-   p_seller_id:Number(id),
-   p_status:status
-  });
+const konfirmasi=status==="approved"
+?"Setujui pendaftaran penjual ini?"
+:"Yakin ingin menolak pendaftaran ini?";
 
-  if(error){
-   alert("Gagal mengubah status penjual: "+error.message);
-   return;
-  }
+if(!confirm(konfirmasi))return;
 
-  alert(status==="approved"?
-   "Pendaftaran berhasil disetujui!":
-   "Pendaftaran berhasil ditolak!");
+try{
 
-  await muatPenjual();
+const {error}=await db.rpc(
+"admin_update_seller_status",
+{
+p_seller_id:Number(id),
+p_status:status
+}
+);
 
- }catch(e){
-  alert("Kesalahan: "+e.message);
- }
+if(error){
+alert("Gagal mengubah status penjual: "+error.message);
+return;
 }
 
+alert(status==="approved"
+?"Pendaftaran berhasil disetujui!"
+:"Pendaftaran berhasil ditolak!");
+
+await muatPenjual();
+
+}catch(e){
+alert("Kesalahan: "+e.message);
+}
+
+}
+
+// ==================================
 // MEMUAT PRODUK
+// ==================================
+
 async function muatProduk(){
- const daftar=document.getElementById("daftarProduk");
- daftar.textContent="Memuat produk...";
 
- const {data,error}=await db.from("products")
-  .select("*").order("id",{ascending:false});
+const daftar=$("daftarProduk");
 
- if(error){
-  daftar.textContent="Gagal memuat: "+error.message;
-  return;
- }
+daftar.textContent="Memuat produk...";
 
- const produk=data||[];
- document.getElementById("total").textContent=produk.length;
+try{
 
- let jumlah=0,nilai=0;
- produk.forEach(p=>{
-  jumlah+=Number(p.stock||0);
-  nilai+=Number(p.stock||0)*Number(p.price||0);
- });
+const {data,error}=await db
+.from("products")
+.select("*")
+.order("id",{ascending:false});
 
- document.getElementById("stok").textContent=jumlah;
- document.getElementById("nilai").textContent=rupiah(nilai);
- daftar.innerHTML="";
-
- produk.forEach(p=>{
-  const kartu=document.createElement("div");
-  kartu.className="product";
-
-  if(p.image_url){
-   const img=document.createElement("img");
-   img.src=p.image_url;
-   img.alt="Foto produk";
-   img.onerror=()=>img.style.display="none";
-   kartu.appendChild(img);
-  }
-
-  const info=document.createElement("div");
-  info.className="product-info";
-  info.innerHTML=`
-   <h3>${aman(p.name)}</h3>
-   <div class="price">${rupiah(p.price)}</div>
-   <p>Kategori: ${aman(p.category)}</p>
-   <p>Stok: ${Number(p.stock||0)}</p>
-  `;
-
-  const edit=document.createElement("button");
-  edit.textContent="EDIT";
-  edit.onclick=()=>editProduk(p.id);
-
-  const hapus=document.createElement("button");
-  hapus.className="red";
-  hapus.textContent="HAPUS";
-  hapus.onclick=()=>hapusProduk(p.id);
-
-  info.append(edit,hapus);
-  kartu.appendChild(info);
-  daftar.appendChild(kartu);
- });
+if(error){
+daftar.textContent="Gagal memuat produk: "+error.message;
+return;
 }
 
+const produk=data||[];
+
+$("total").textContent=produk.length;
+
+let jumlah=0;
+let nilai=0;
+
+produk.forEach(p=>{
+jumlah+=Number(p.stock||0);
+nilai+=Number(p.stock||0)*Number(p.price||0);
+});
+
+$("stok").textContent=jumlah;
+$("nilai").textContent=rupiah(nilai);
+
+daftar.innerHTML="";
+
+if(!produk.length){
+daftar.textContent="Belum ada produk.";
+return;
+}
+
+produk.forEach(p=>{
+
+const kartu=document.createElement("div");
+kartu.className="product";
+
+if(p.image_url){
+
+const img=document.createElement("img");
+img.src=p.image_url;
+img.alt=p.name||"Foto produk";
+img.onerror=()=>img.style.display="none";
+
+kartu.appendChild(img);
+
+}
+
+const info=document.createElement("div");
+info.className="product-info";
+
+info.innerHTML=`
+<h3>${aman(p.name)}</h3>
+<div class="price">${rupiah(p.price)}</div>
+<p>Kategori: ${aman(p.category)}</p>
+<p>Stok: ${Number(p.stock||0)}</p>
+<p>${aman(p.description)}</p>
+`;
+
+const edit=document.createElement("button");
+edit.textContent="EDIT";
+edit.onclick=()=>editProduk(p.id);
+
+const hapus=document.createElement("button");
+hapus.className="red";
+hapus.textContent="HAPUS";
+hapus.onclick=()=>hapusProduk(p.id);
+
+info.append(edit,hapus);
+
+kartu.appendChild(info);
+daftar.appendChild(kartu);
+
+});
+
+}catch(e){
+daftar.textContent="Kesalahan: "+e.message;
+}
+
+}
+
+// ==================================
+// EDIT PRODUK
+// ==================================
+
+async function editProduk(id){
+
+try{
+
+const {data,error}=await db
+.from("products")
+.select("*")
+.eq("id",id)
+.single();
+
+if(error){
+alert("Gagal mengambil produk: "+error.message);
+return;
+}
+
+$("produkId").value=data.id;
+$("nama").value=data.name||"";
+$("harga").value=data.price||0;
+$("kategori").value=data.category||"";
+$("jumlahStok").value=data.stock||0;
+$("deskripsi").value=data.description||"";
+$("gambarLama").value=data.image_url||"";
+$("foto").value="";
+
+$("pesanProduk").textContent=
+"Mode edit produk: "+data.name;
+
+window.scrollTo({top:0,behavior:"smooth"});
+
+}catch(e){
+alert("Kesalahan: "+e.message);
+}
+
+}
+
+// ==================================
+// BERSIHKAN FORM
+// ==================================
+
+function bersihkan(){
+
+$("produkId").value="";
+$("gambarLama").value="";
+$("nama").value="";
+$("harga").value="";
+$("kategori").value="";
+$("jumlahStok").value="";
+$("deskripsi").value="";
+$("foto").value="";
+$("pesanProduk").textContent="Form sudah dibersihkan.";
+
+}
+
+// ==================================
 // SIMPAN PRODUK
+// ==================================
+
 async function simpanProduk(){
- const pesan=document.getElementById("pesanProduk");
- pesan.textContent="Menyimpan produk...";
 
- const id=document.getElementById("produkId").value;
- const nama=document.getElementById("nama").value.trim();
- const harga=document.getElementById("harga").value;
- const kategori=document.getElementById("kategori").value.trim();
- const stock=document.getElementById("jumlahStok").value;
- const deskripsi=document.getElementById("deskripsi").value.trim();
+const btn=$("simpanBtn");
+const pesan=$("pesanProduk");
 
- if(!nama||harga===""||stock===""||
-  !Number.isFinite(Number(harga))||Number(harga)<0||
-  !Number.isFinite(Number(stock))||Number(stock)<0){
-  pesan.textContent="Isi nama, harga, dan stok dengan benar.";
-  return;
- }
+const id=$("produkId").value;
+const nama=$("nama").value.trim();
+const harga=$("harga").value;
+const kategori=$("kategori").value.trim();
+const stock=$("jumlahStok").value;
+const deskripsi=$("deskripsi").value.trim();
 
- let image_url=null;
- const file=document.getElementById("foto").files[0];
+if(
+!nama||
+harga===""||
+stock===""||
+!Number.isFinite(Number(harga))||
+Number(harga)<0||
+!Number.isFinite(Number(stock))||
+Number(stock)<0
+){
+pesan.textContent="Isi nama, harga, dan stok dengan benar.";
+return;
+}
 
- if(file){
-  const ext=file.name.split(".").pop().toLowerCase();
-  const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+btn.disabled=true;
+pesan.textContent="Sedang menyimpan produk...";
 
-  const {error:uploadError}=await db.storage
-   .from("product-images").upload(path,file,{upsert:false});
+try{
 
-  if 
+let image_url=$("gambarLama").value||null;
+
+const file=$("foto").files[0];
+
+if(file){
+
+if(!file.type.startsWith("image/")){
+pesan.textContent="File harus berupa gambar.";
+return;
+}
+
+if(file.size>5*1024*1024){
+pesan.textContent="Ukuran foto maksimal 5 MB.";
+return;
+}
+
+const ext=file.name.split(".").pop().toLowerCase();
+
+const path=
+Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;
+
+const {error:uploadError}=await db.storage
+.from("product-images")
+.upload(path,file,{upsert:false});
+
+if(uploadError){
+pesan.textContent="Upload foto gagal: "+uploadError.message;
+return;
+}
+
+const {data:urlData}=db.storage
+.from("product-images")
+.getPublicUrl(path);
+
+image_url=urlData.publicUrl;
+
+}
+
+const dataProduk={
+name:nama,
+price:Number(harga),
+category:kategori,
+stock:Number(stock),
+description:deskripsi,
+image_url:image_url
+};
+
+let hasil;
+
+if(id){
+
+hasil=await db
+.from("products")
+.update(dataProduk)
+.eq("id",id);
+
+}else{
+
+hasil=await db
+.from("products")
+.insert(dataProduk);
+
+}
+
+if(hasil.error){
+pesan.textContent="Gagal menyimpan produk: "+hasil.error.message;
+return;
+}
+
+pesan.textContent="Produk berhasil disimpan!";
+
+bersihkan();
+
+await muatProduk();
+
+}catch(e){
+pesan.textContent="Kesalahan: "+e.message;
+}finally{
+btn.disabled=false;
+}
+
+}
+
+// ==================================
+// HAPUS PRODUK
+// ==================================
+
+async function hapusProduk(id){
+
+if(!confirm("Yakin ingin menghapus produk ini?"))return;
+
+try{
+
+const {error}=await db
+.from("products")
+.delete()
+.eq("id",id);
+
+if(error){
+alert("Gagal menghapus produk: "+error.message);
+return;
+}
+
+alert("Produk berhasil dihapus.");
+
+await muatProduk();
+
+}catch(e){
+alert("Kesalahan: "+e.message);
+}
+
+}
+
+// ==================================
+// MULAI APLIKASI
+// ==================================
+
+window.addEventListener("DOMContentLoaded",periksaSesiAwal);
+
+</script>
+</body>
+</html>
